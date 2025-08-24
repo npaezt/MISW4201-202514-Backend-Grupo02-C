@@ -1,0 +1,64 @@
+name: Main and Tag
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    
+jobs:
+  create-release-branch:
+    name: Añadir código a main
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout de repositorio
+        uses: actions/checkout@v4
+
+      - name: Obtener último valor de tag
+        id: tag
+        run: |
+          git fetch --tags --unshallow
+          LATEST_TAG=$(git tag --sort=-v:refname | head -n 1)
+          echo "Latest tag: $LATEST_TAG"
+          
+          VERSION=$(echo $LATEST_TAG | sed -E 's/v([0-9]+)\.([0-9]+)/\1.\2/')
+          MINOR=$(echo $VERSION | cut -d. -f2)
+          NEW_MINOR=$((MINOR + 1))
+          NEW_TAG="v$NEW_MINOR"
+
+          echo "New tag: $NEW_TAG"
+          echo "NEW_TAG=$NEW_TAG" >> $GITHUB_ENV  
+
+      - name: Configuración de entorno de python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.13.5'
+
+      - name: Instalación de librerías y dependencias
+        run: |
+          ls -al
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Correr pruebas
+        id: correr-pruebas
+        run: python -m unittest discover -s tests
+
+      - name: Merge a main
+        if: ${{ success() }}
+        uses: tukasz/direct-merge-action@master
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          source-branch: release/${{ env.NEW_TAG }}
+          target-branch: main
+
+      - name: Crear nuevo tag
+        uses: actions/create-release@latest
+        env: 
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ env.NEW_TAG }}
+          release_name: ${{ env.NEW_TAG }}
+          draft: false
+          prerelease: false
