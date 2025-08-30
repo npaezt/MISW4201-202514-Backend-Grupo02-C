@@ -10,13 +10,40 @@ from modelos import \
     Ingrediente, IngredienteSchema, \
     RecetaIngrediente, RecetaIngredienteSchema, \
     Receta, RecetaSchema, \
-    Usuario, UsuarioSchema
+    Usuario, UsuarioSchema, \
+    Proveedor, ProveedorSchema
 
 
 ingrediente_schema = IngredienteSchema()
 receta_ingrediente_schema = RecetaIngredienteSchema()
 receta_schema = RecetaSchema()
 usuario_schema = UsuarioSchema()
+proveedor_schema = ProveedorSchema()
+proveedores_schema = ProveedorSchema(many=True)
+
+
+class VistaPing(Resource):
+    def get(self):
+        return {
+            "mensaje": "Backend funcionando correctamente", 
+            "estado": "activo",
+            "puerto": 5001,
+            "endpoints_disponibles": [
+                "POST /signin - Registro de usuarios",
+                "POST /login - Inicio de sesión", 
+                "GET /ingredientes - Listar ingredientes (requiere JWT)",
+                "POST /ingredientes - Crear ingrediente (requiere JWT)",
+                "GET /ingrediente/<id> - Obtener ingrediente (requiere JWT)",
+                "GET /recetas/<id_usuario> - Listar recetas (requiere JWT)",
+                "POST /recetas/<id_usuario> - Crear receta (requiere JWT)",
+                "GET /api/proveedores - Listar proveedores",
+                "POST /api/proveedores - Crear proveedor",
+                "GET /api/proveedor/<id> - Obtener proveedor especifico",
+                "PUT /api/proveedor/<id> - Actualizar proveedor",
+                "DELETE /api/proveedor/<id> - Eliminar proveedor"
+            ]
+        }
+
     
 class VistaSignIn(Resource):
 
@@ -224,4 +251,48 @@ class VistaReceta(Resource):
                 receta_ingrediente_retornar = receta_ingrediente
                 
         return receta_ingrediente_retornar
+    
+class VistaProveedores(Resource):
+    def get(self):
+        """Obtener todos los proveedores ordenados alfabéticamente"""
+        proveedores = Proveedor.query.order_by(Proveedor.nombre.asc()).all()
+        return proveedores_schema.dump(proveedores)
+    
+    def post(self):
+        """Crear un nuevo proveedor"""
+        nuevo_proveedor = Proveedor(
+            nombre=request.json["nombre"],
+            nit=request.json["nit"],
+            telefono=request.json["telefono"],
+            correo=request.json["correo"],
+            direccion=request.json["direccion"],
+            calidad_precio=request.json["calidad_precio"]
+        )
+        db.session.add(nuevo_proveedor)
+        db.session.commit()
+        return proveedor_schema.dump(nuevo_proveedor)
+
+class VistaProveedor(Resource):
+    def get(self, id_proveedor):
+        """Obtener un proveedor especifico"""
+        return proveedor_schema.dump(Proveedor.query.get_or_404(id_proveedor))
+    
+    def put(self, id_proveedor):
+        """Actualizar un proveedor"""
+        proveedor = Proveedor.query.get_or_404(id_proveedor)
+        proveedor.nombre = request.json.get("nombre", proveedor.nombre)
+        proveedor.nit = request.json.get("nit", proveedor.nit)
+        proveedor.telefono = request.json.get("telefono", proveedor.telefono)
+        proveedor.correo = request.json.get("correo", proveedor.correo)
+        proveedor.direccion = request.json.get("direccion", proveedor.direccion)
+        proveedor.calidad_precio = request.json.get("calidad_precio", proveedor.calidad_precio)
+        db.session.commit()
+        return proveedor_schema.dump(proveedor)
+    
+    def delete(self, id_proveedor):
+        """Eliminar un proveedor"""
+        proveedor = Proveedor.query.get_or_404(id_proveedor)
+        db.session.delete(proveedor)
+        db.session.commit()
+        return '', 204
         
