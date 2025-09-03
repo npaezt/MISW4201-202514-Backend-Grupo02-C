@@ -83,7 +83,7 @@ class Proveedor(db.Model):
     correo = db.Column(db.String(128), nullable=False)
     direccion = db.Column(db.String(256), nullable=False)
     calidad_precio = db.Column(db.Integer, nullable=False)  # 1-5 estrellas
-    
+    usuario = db.Column(db.Integer, db.ForeignKey('usuario.id'))
 
 class ProveedorSchema(SQLAlchemyAutoSchema):
     class Meta:

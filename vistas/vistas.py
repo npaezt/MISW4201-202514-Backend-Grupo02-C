@@ -253,46 +253,23 @@ class VistaReceta(Resource):
         return receta_ingrediente_retornar
     
 class VistaProveedores(Resource):
-    def get(self):
-        """Obtener todos los proveedores ordenados alfabéticamente"""
-        proveedores = Proveedor.query.order_by(Proveedor.nombre.asc()).all()
-        return proveedores_schema.dump(proveedores)
+    @jwt_required()
+    def get(self, id_usuario):
+        proveedores = Proveedor.query.filter_by(usuario=str(id_usuario)).all()
+        return [proveedor_schema.dump(proveedor) for proveedor in proveedores]
     
-    def post(self):
-        """Crear un nuevo proveedor"""
-        nuevo_proveedor = Proveedor(
-            nombre=request.json["nombre"],
-            nit=request.json["nit"],
-            telefono=request.json["telefono"],
-            correo=request.json["correo"],
-            direccion=request.json["direccion"],
-            calidad_precio=request.json["calidad_precio"]
+    @jwt_required()
+    def post(self, id_usuario):
+        nuevo_proveedor = Proveedor( \
+            nombre = request.json["nombre"], \
+            nit = int(request.json["nit"]), \
+            telefono = int(request.json["telefono"]), \
+            correo = request.json["correo"], \
+            direccion = request.json["direccion"], \
+            calidad_precio = int(request.json["calidad_precio"]), \
+            usuario = id_usuario \
         )
+        
         db.session.add(nuevo_proveedor)
         db.session.commit()
         return proveedor_schema.dump(nuevo_proveedor)
-
-class VistaProveedor(Resource):
-    def get(self, id_proveedor):
-        """Obtener un proveedor especifico"""
-        return proveedor_schema.dump(Proveedor.query.get_or_404(id_proveedor))
-    
-    def put(self, id_proveedor):
-        """Actualizar un proveedor"""
-        proveedor = Proveedor.query.get_or_404(id_proveedor)
-        proveedor.nombre = request.json.get("nombre", proveedor.nombre)
-        proveedor.nit = request.json.get("nit", proveedor.nit)
-        proveedor.telefono = request.json.get("telefono", proveedor.telefono)
-        proveedor.correo = request.json.get("correo", proveedor.correo)
-        proveedor.direccion = request.json.get("direccion", proveedor.direccion)
-        proveedor.calidad_precio = request.json.get("calidad_precio", proveedor.calidad_precio)
-        db.session.commit()
-        return proveedor_schema.dump(proveedor)
-    
-    def delete(self, id_proveedor):
-        """Eliminar un proveedor"""
-        proveedor = Proveedor.query.get_or_404(id_proveedor)
-        db.session.delete(proveedor)
-        db.session.commit()
-        return '', 204
-        

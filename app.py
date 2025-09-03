@@ -7,7 +7,7 @@ from modelos import db
 from vistas import \
     VistaIngrediente, VistaIngredientes, \
     VistaReceta, VistaRecetas, \
-    VistaSignIn, VistaLogIn, VistaPing, VistaProveedores, VistaProveedor
+    VistaSignIn, VistaLogIn, VistaPing, VistaProveedores
     
 
 app = Flask(__name__)
@@ -32,8 +32,7 @@ api.add_resource(VistaIngredientes, '/ingredientes')
 api.add_resource(VistaIngrediente, '/ingrediente/<int:id_ingrediente>')
 api.add_resource(VistaRecetas, '/recetas/<int:id_usuario>')
 api.add_resource(VistaReceta, '/receta/<int:id_receta>')
-api.add_resource(VistaProveedores, '/api/proveedores')
-api.add_resource(VistaProveedor, '/api/proveedor/<int:id_proveedor>')
+api.add_resource(VistaProveedores, '/proveedores/<int:id_usuario>')
 
 jwt = JWTManager(app)
 
