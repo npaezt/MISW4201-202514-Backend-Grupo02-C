@@ -7,7 +7,9 @@ from modelos import db
 from vistas import \
     VistaIngrediente, VistaIngredientes, \
     VistaReceta, VistaRecetas, \
-    VistaSignIn, VistaLogIn
+    VistaSignIn, VistaLogIn, VistaPing, \
+    VistaProveedores,  VistaProveedor
+    
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///dbapp.sqlite'
@@ -24,11 +26,17 @@ db.create_all()
 cors = CORS(app)
 
 api = Api(app)
+api.add_resource(VistaPing, '/', '/ping')
 api.add_resource(VistaSignIn, '/signin')
 api.add_resource(VistaLogIn, '/login')
 api.add_resource(VistaIngredientes, '/ingredientes')
 api.add_resource(VistaIngrediente, '/ingrediente/<int:id_ingrediente>')
 api.add_resource(VistaRecetas, '/recetas/<int:id_usuario>')
 api.add_resource(VistaReceta, '/receta/<int:id_receta>')
+api.add_resource(VistaProveedores, '/proveedores/<int:id_usuario>')
+api.add_resource(VistaProveedor, '/proveedor/<int:id_proveedor>')
 
 jwt = JWTManager(app)
+
+if __name__ == '__main__':
+    app.run(host='localhost', port=5001, debug=True)

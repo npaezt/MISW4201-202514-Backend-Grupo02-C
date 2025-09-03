@@ -10,13 +10,40 @@ from modelos import \
     Ingrediente, IngredienteSchema, \
     RecetaIngrediente, RecetaIngredienteSchema, \
     Receta, RecetaSchema, \
-    Usuario, UsuarioSchema
+    Usuario, UsuarioSchema, \
+    Proveedor, ProveedorSchema
 
 
 ingrediente_schema = IngredienteSchema()
 receta_ingrediente_schema = RecetaIngredienteSchema()
 receta_schema = RecetaSchema()
 usuario_schema = UsuarioSchema()
+proveedor_schema = ProveedorSchema()
+proveedores_schema = ProveedorSchema(many=True)
+
+
+class VistaPing(Resource):
+    def get(self):
+        return {
+            "mensaje": "Backend funcionando correctamente", 
+            "estado": "activo",
+            "puerto": 5001,
+            "endpoints_disponibles": [
+                "POST /signin - Registro de usuarios",
+                "POST /login - Inicio de sesión", 
+                "GET /ingredientes - Listar ingredientes (requiere JWT)",
+                "POST /ingredientes - Crear ingrediente (requiere JWT)",
+                "GET /ingrediente/<id> - Obtener ingrediente (requiere JWT)",
+                "GET /recetas/<id_usuario> - Listar recetas (requiere JWT)",
+                "POST /recetas/<id_usuario> - Crear receta (requiere JWT)",
+                "GET /api/proveedores - Listar proveedores",
+                "POST /api/proveedores - Crear proveedor",
+                "GET /api/proveedor/<id> - Obtener proveedor especifico",
+                "PUT /api/proveedor/<id> - Actualizar proveedor",
+                "DELETE /api/proveedor/<id> - Eliminar proveedor"
+            ]
+        }
+
     
 class VistaSignIn(Resource):
 
@@ -224,4 +251,31 @@ class VistaReceta(Resource):
                 receta_ingrediente_retornar = receta_ingrediente
                 
         return receta_ingrediente_retornar
+    
+class VistaProveedores(Resource):
+    @jwt_required()
+    def get(self, id_usuario):
+        proveedores = Proveedor.query.filter_by(usuario=str(id_usuario)).all()
+        return [proveedor_schema.dump(proveedor) for proveedor in proveedores]
+    
+    @jwt_required()
+    def post(self, id_usuario):
+        nuevo_proveedor = Proveedor( \
+            nombre = request.json["nombre"], \
+            nit = int(request.json["nit"]), \
+            telefono = int(request.json["telefono"]), \
+            correo = request.json["correo"], \
+            direccion = request.json["direccion"], \
+            calidad_precio = int(request.json["calidad_precio"]), \
+            usuario = id_usuario \
+        )
         
+        db.session.add(nuevo_proveedor)
+        db.session.commit()
+        return proveedor_schema.dump(nuevo_proveedor)
+
+class VistaProveedor(Resource):
+    @jwt_required()
+    def get(self, id_proveedor):
+        return proveedor_schema.dump(Proveedor.query.get_or_404(id_proveedor))
+    

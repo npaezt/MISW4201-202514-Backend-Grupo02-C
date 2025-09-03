@@ -72,3 +72,25 @@ class UsuarioSchema(SQLAlchemyAutoSchema):
         load_instance = True
         
     id = fields.String()
+    
+# Agregar al archivo modelos.py
+
+class Proveedor(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(128), nullable=False)
+    nit = db.Column(db.BigInteger, nullable=False, unique=True)
+    telefono = db.Column(db.BigInteger, nullable=False)
+    correo = db.Column(db.String(128), nullable=False)
+    direccion = db.Column(db.String(256), nullable=False)
+    calidad_precio = db.Column(db.Integer, nullable=False)  # 1-5 estrellas
+    usuario = db.Column(db.Integer, db.ForeignKey('usuario.id'))
+
+class ProveedorSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = Proveedor
+        load_instance = True
+        
+    id = fields.String()
+    nit = fields.String()
+    telefono = fields.String()
+    calidad_precio = fields.String()
