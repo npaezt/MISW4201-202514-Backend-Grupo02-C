@@ -273,3 +273,9 @@ class VistaProveedores(Resource):
         db.session.add(nuevo_proveedor)
         db.session.commit()
         return proveedor_schema.dump(nuevo_proveedor)
+
+class VistaProveedor(Resource):
+    @jwt_required()
+    def get(self, id_proveedor):
+        return proveedor_schema.dump(Proveedor.query.get_or_404(id_proveedor))
+    
