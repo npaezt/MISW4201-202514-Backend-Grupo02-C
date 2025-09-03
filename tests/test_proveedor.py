@@ -55,8 +55,8 @@ class TestProveedor(TestCase):
     def test_crear_proveedor(self):
         #Crear los datos del proveedor
         nombre = self.data_factory.sentence()
-        nit = round(random.uniform(0.1, 0.99),10)
-        telefono = round(random.uniform(0.1, 0.99),10)
+        nit = random.randint(1,500)
+        telefono = random.randint(1,500)
         correo = self.data_factory.email()
         direccion = self.data_factory.address()
         calidad_precio = random.randint(1,5)
@@ -99,8 +99,8 @@ class TestProveedor(TestCase):
     def test_dar_proveedor(self):
         #Crear los datos del proveedor
         nombre = self.data_factory.sentence()
-        nit = round(random.uniform(0.1, 0.99),10)
-        telefono = round(random.uniform(0.1, 0.99),10)
+        nit = random.randint(1,500)
+        telefono = random.randint(1,500)
         correo = self.data_factory.email()
         direccion = self.data_factory.address()
         calidad_precio = random.randint(1,5)
@@ -132,3 +132,10 @@ class TestProveedor(TestCase):
 
         #Verificar que el llamado fue exitoso y que el objeto recibido tiene los datos iguales a los creados
         self.assertEqual(resultado_consulta_proveedor.status_code, 200)
+        self.assertEqual(datos_respuesta['nombre'], proveedor.nombre)
+        self.assertEqual(int(datos_respuesta['nit']), int(proveedor.nit))
+        self.assertEqual(int(datos_respuesta['telefono']), int(proveedor.telefono))
+        self.assertEqual(datos_respuesta['correo'], proveedor.correo)
+        self.assertEqual(datos_respuesta['direccion'], proveedor.direccion)
+        self.assertEqual(int(datos_respuesta['calidad_precio']), int(proveedor.calidad_precio))
+        self.assertIsNotNone(datos_respuesta['id'])
