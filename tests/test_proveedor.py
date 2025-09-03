@@ -95,3 +95,40 @@ class TestProveedor(TestCase):
         self.assertEqual(datos_respuesta['direccion'], proveedor.direccion)
         self.assertEqual(int(datos_respuesta['calidad_precio']), int(proveedor.calidad_precio))
         self.assertIsNotNone(datos_respuesta['id'])
+
+    def test_dar_proveedor(self):
+        #Crear los datos del proveedor
+        nombre = self.data_factory.sentence()
+        nit = round(random.uniform(0.1, 0.99),10)
+        telefono = round(random.uniform(0.1, 0.99),10)
+        correo = self.data_factory.email()
+        direccion = self.data_factory.address()
+        calidad_precio = random.randint(1,5)
+        usuario = self.usuario_id
+
+        #Crear el proveedor
+        proveedor = Proveedor(
+            nombre = nombre,
+            nit = nit,
+            telefono = telefono,
+            correo = correo,
+            direccion = direccion,
+            calidad_precio = calidad_precio,
+            usuario = usuario
+        )
+        db.session.add(proveedor)
+        db.session.commit()
+        self.proveedores_creados.append(proveedor)
+
+        #Definir endpoint, encabezados y hacer el llamado
+        endpoint_proveedores = "/proveedor/{}".format(proveedor.id)
+        headers = {'Content-Type': 'application/json', "Authorization": "Bearer {}".format(self.token)}
+        
+        resultado_consulta_proveedor = self.client.get(endpoint_proveedores,
+                                                   headers=headers)
+                                                   
+        #Obtener los datos de respuesta y dejarlos un objeto json y en el objeto a comparar
+        datos_respuesta = json.loads(resultado_consulta_proveedor.get_data())
+
+        #Verificar que el llamado fue exitoso y que el objeto recibido tiene los datos iguales a los creados
+        self.assertEqual(resultado_consulta_proveedor.status_code, 200)
