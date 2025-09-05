@@ -43,7 +43,8 @@ class VistaPing(Resource):
                 "POST /api/proveedores - Crear proveedor",
                 "GET /api/proveedor/<id> - Obtener proveedor especifico",
                 "PUT /api/proveedor/<id> - Actualizar proveedor",
-                "DELETE /api/proveedor/<id> - Eliminar proveedor"
+                "DELETE /api/proveedor/<id> - Eliminar proveedor",
+                "POST /api/proveedores/<id_proveedor>/ingredientes"
             ]
         }
 
