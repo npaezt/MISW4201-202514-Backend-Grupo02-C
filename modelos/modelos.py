@@ -74,8 +74,9 @@ class UsuarioSchema(SQLAlchemyAutoSchema):
     id = fields.String()
     
 # Agregar al archivo modelos.py
-
 class Proveedor(db.Model):
+    __tablename__ = "proveedor"
+
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(128), nullable=False)
     nit = db.Column(db.BigInteger, nullable=False, unique=True)
@@ -84,6 +85,23 @@ class Proveedor(db.Model):
     direccion = db.Column(db.String(256), nullable=False)
     calidad_precio = db.Column(db.Integer, nullable=False)  # 1-5 estrellas
     usuario = db.Column(db.Integer, db.ForeignKey('usuario.id'))
+    ingredientes = db.relationship("IngredienteProveedor", back_populates="proveedor")
+
+class IngredienteProveedor(db.Model):
+    __tablename__ = "ingrediente_proveedor"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(255), nullable=False)
+    precio_unitario = db.Column(db.Float, nullable=False)
+    proveedor_id = db.Column(db.Integer, db.ForeignKey('proveedor.id'), nullable=False)
+
+    proveedor = db.relationship("Proveedor", back_populates="ingredientes")
+
+class IngredienteProveedorSchema(SQLAlchemyAutoSchema):
+    class Meta:
+        model = IngredienteProveedor
+        load_instance = True
+        include_fk = True
 
 class ProveedorSchema(SQLAlchemyAutoSchema):
     class Meta:
