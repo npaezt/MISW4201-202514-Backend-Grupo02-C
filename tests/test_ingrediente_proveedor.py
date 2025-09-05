@@ -73,7 +73,6 @@ class TestIngredienteProveedor(TestCase):
         nuevo_ingrediente = {
             "nombre": nombre,
             "precio_unitario": precio_unitario,
-            "proveedor_id": self.proveedor.id
         }
 
         endpoint = f"/proveedores/{self.proveedor.id}/ingredientes"

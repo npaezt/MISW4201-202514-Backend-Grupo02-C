@@ -1,6 +1,7 @@
 from flask import request
 from flask_jwt_extended import jwt_required, create_access_token
 from flask_restful import Resource
+from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 import hashlib
@@ -11,7 +12,8 @@ from modelos import \
     RecetaIngrediente, RecetaIngredienteSchema, \
     Receta, RecetaSchema, \
     Usuario, UsuarioSchema, \
-    Proveedor, ProveedorSchema
+    Proveedor, ProveedorSchema, \
+    IngredienteProveedor, IngredienteProveedorSchema
 
 
 ingrediente_schema = IngredienteSchema()
@@ -20,6 +22,7 @@ receta_schema = RecetaSchema()
 usuario_schema = UsuarioSchema()
 proveedor_schema = ProveedorSchema()
 proveedores_schema = ProveedorSchema(many=True)
+ingredientes_proveedor_schema = IngredienteProveedorSchema()
 
 
 class VistaPing(Resource):
@@ -278,4 +281,19 @@ class VistaProveedor(Resource):
     @jwt_required()
     def get(self, id_proveedor):
         return proveedor_schema.dump(Proveedor.query.get_or_404(id_proveedor))
-    
+
+class VistaIngredientesProveedor(Resource):
+    @jwt_required()
+    def post(self, id_proveedor):
+        try:
+            nuevo_ingrediente = IngredienteProveedor(nombre=request.json["nombre"],precio_unitario=request.json["precio_unitario"],proveedor_id=id_proveedor)
+
+            db.session.add(nuevo_ingrediente)
+            db.session.commit()
+
+            return ingredientes_proveedor_schema.dump(nuevo_ingrediente),201
+
+        except ValidationError as err:
+            return {"error":err.messages}, 400
+
+
