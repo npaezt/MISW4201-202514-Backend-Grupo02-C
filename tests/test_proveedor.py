@@ -139,3 +139,42 @@ class TestProveedor(TestCase):
         self.assertEqual(datos_respuesta['direccion'], proveedor.direccion)
         self.assertEqual(int(datos_respuesta['calidad_precio']), int(proveedor.calidad_precio))
         self.assertIsNotNone(datos_respuesta['id'])
+
+    # Pruebas para eliminar proveedor
+    def test_eliminar_proveedor(self):
+        # Usuario de prueba
+        nombre_prueba = self.data_factory.sentence()
+        contrasena_usuario = self.data_factory.sentence()
+        usuario_prueba = Usuario(usuario=nombre_prueba, \
+                                contrasena=contrasena_usuario)
+        db.session.add(usuario_prueba) # Se agrega el usuario a la db
+        db.session.commit() # Se guardan los cambios
+        # Proveedor de prueba
+        nombre_proveedor = self.data_factory.sentence()
+        nit_prueba = random.randint(0,9999)
+        faker = Faker()
+        telefono_prueba = faker.msisdn()
+        correo_prueba = faker.email()
+        direccion_prueba = self.data_factory.sentence()
+        calidad_prueba = random.randint(1,5)
+        proveedor_prueba = Proveedor(nombre=nombre_proveedor, \
+                                nit=nit_prueba, \
+                                telefono=telefono_prueba, \
+                                correo=correo_prueba, \
+                                direccion=direccion_prueba, \
+                                calidad_precio=calidad_prueba, \
+                                usuario=usuario_prueba.id)
+        db.session.add(proveedor_prueba) # Se agrega el proveedor a la db
+        db.session.commit() # Se guardan los cambios
+
+        # Se define el endpoint, el encabezado y el llamado
+        endpoint_proveedor = "/proveedor/"+str(proveedor_prueba.id)
+        headers = {'Content-Type': 'application/json', "Authorization": "Bearer {}".format(self.token)}
+        resultado_borrado_proveedor = self.client.delete(endpoint_proveedor, headers=headers)
+
+        # Verificar que se regresa el codigo 204 después de eliminar el proveedor
+        self.assertEqual(resultado_borrado_proveedor.status_code, 204)
+
+        # Se verifica que el proveedor ya no está en la db
+        proveedor_borrado = Proveedor.query.get(proveedor_prueba.id)
+        self.assertIsNone(proveedor_borrado) # La busquedad debería regresar None

@@ -279,3 +279,9 @@ class VistaProveedor(Resource):
     def get(self, id_proveedor):
         return proveedor_schema.dump(Proveedor.query.get_or_404(id_proveedor))
     
+    @jwt_required()
+    def delete(self, id_proveedor): # Metodo delete (borrar proveedor)
+        proveedor = Proveedor.query.get_or_404(id_proveedor)
+        db.session.delete(proveedor)
+        db.session.commit()
+        return '', 204
